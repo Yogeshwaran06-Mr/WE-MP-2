@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FinTrack Lite — A clean, responsive personal finance and student expense tracker built with semantic HTML5, modern CSS3, and Vanilla JavaScript.">
+
+  <!-- Declare support for both light and dark themes to adapt native browser UI early -->
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Synchronous inline script solely to prevent a flash of the wrong theme (FOUC) on load -->
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('fintrack-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+    } catch {
+      /* Ignore storage errors in restricted browsing modes; CSS falls back to system preference */
+    }
+  </script>
+
+  <title>FinTrack Lite — Student Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Accessibility: lets keyboard users bypass navigation and jump directly to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Semantic <header>: contains site branding, navigation, current month, and theme toggle -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#dashboard" class="brand" aria-label="FinTrack Lite Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20"></path>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">FinTrack Lite</span>
+          <span class="brand-subtitle">Student Expense Tracker</span>
+        </span>
+      </a>
+
+      <!-- Semantic <nav>: primary in-page navigation landmarks -->
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#add-transaction">Add Entry</a>
+        <a href="#transactions">History</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Populated dynamically with the current month and year using JS Date() -->
+        <div class="month-badge" aria-live="polite">
+          <svg class="icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="current-month">Loading month...</span>
+        </div>
+
+        <!-- Theme toggle: both icon/label branches exist in HTML so CSS keeps them accurate even without JS -->
+        <button type="button" id="theme-toggle" class="icon-btn theme-toggle">
+          <span class="theme-option-dark">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option-light">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Semantic <main>: wraps the primary, unique content of the document -->
+  <main id="main-content" class="container page-main">
+    <div class="page-intro">
+      <h1>Financial Overview</h1>
+      <p class="intro-copy">Track your allowance, manage study and daily expenses, and stay inside your monthly budget.</p>
+    </div>
+
+    <!-- Semantic <section>: Financial Summary Dashboard using CSS Grid -->
+    <section id="dashboard" class="dashboard-section" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading" class="visually-hidden">Summary Dashboard</h2>
+
+      <div class="summary-grid">
+        <!-- KPI Card 1: Total Budget / Income -->
+        <article class="summary-card card-income">
+          <div class="card-header">
+            <span class="card-label">Total Budget / Income</span>
+            <span class="card-icon icon-income" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+            </span>
+          </div>
+          <p id="total-income" class="card-amount tabular-nums">₹0.00</p>
+          <p id="income-count" class="card-meta">0 income entries</p>
+        </article>
+
+        <!-- KPI Card 2: Total Expenses -->
+        <article class="summary-card card-expense">
+          <div class="card-header">
+            <span class="card-label">Total Expenses</span>
+            <span class="card-icon icon-expense" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+              </svg>
+            </span>
+          </div>
+          <p id="total-expenses" class="card-amount tabular-nums">₹0.00</p>
+          <p id="expense-count" class="card-meta">0 expense entries</p>
+        </article>
+
+        <!-- KPI Card 3: Remaining Balance (switches to negative styling if balance < 0) -->
+        <article id="balance-card" class="summary-card card-balance">
+          <div class="card-header">
+            <span class="card-label">Remaining Balance</span>
+            <span class="card-icon icon-balance" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"></path>
+              </svg>
+            </span>
+          </div>
+          <p id="remaining-balance" class="card-amount tabular-nums">₹0.00</p>
+          <p id="balance-status" class="card-meta">Balanced</p>
+        </article>
+      </div>
+
+      <!-- Interactive Budget Progress Bar -->
+      <div class="panel progress-panel">
+        <div class="progress-header">
+          <div>
+            <h3 class="panel-title">Monthly Budget Usage</h3>
+            <p id="budget-summary-text" class="panel-subtitle">Add income and expenses to monitor your spending rate.</p>
+          </div>
+          <div class="progress-meta">
+            <span id="budget-status-pill" class="status-pill status-safe">On Track</span>
+            <span id="budget-percent" class="progress-percent tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <div
+          id="budget-progress-track"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Budget used"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-valuetext="0 percent of budget used"
+        >
+          <div id="budget-progress-fill" class="progress-fill status-safe"></div>
+        </div>
+
+        <div class="progress-legend">
+          <span><span class="legend-dot dot-safe" aria-hidden="true"></span>Safe (&lt; 70%)</span>
+          <span><span class="legend-dot dot-warn" aria-hidden="true"></span>Caution (70–89%)</span>
+          <span><span class="legend-dot dot-danger" aria-hidden="true"></span>Alert (90%+)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-column CSS Grid workspace on desktop: Sidebar Form + Transaction History -->
+    <div class="workspace-grid">
+      <!-- Semantic <aside>: supporting form panel and category spending snapshot -->
+      <aside id="add-transaction" class="sidebar-stack" aria-labelledby="form-heading">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="form-heading" class="section-title">Add Transaction</h2>
+            <p class="form-note">Fields marked <span class="required-mark" aria-hidden="true">*</span> are required.</p>
+          </div>
+
+          <!-- Capture-phase 'invalid' listener suppresses native tooltip bubbles so only inline errors show -->
+          <form id="transaction-form" class="tx-form">
+            <!-- Type Radio Group inside semantic <fieldset> + <legend> -->
+            <fieldset class="field-group type-fieldset">
+              <legend class="field-label">Transaction Type <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="segmented-control">
+                <label class="segment-option">
+                  <input type="radio" name="tx-type" value="expense" checked>
+                  <span class="segment-label segment-expense">
+                    <span aria-hidden="true">−</span> Expense
+                  </span>
+                </label>
+                <label class="segment-option">
+                  <input type="radio" name="tx-type" value="income">
+                  <span class="segment-label segment-income">
+                    <span aria-hidden="true">+</span> Income
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Description Input -->
+            <div class="field-group">
+              <label for="tx-description" class="field-label">
+                Description <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="tx-description"
+                name="description"
+                placeholder="e.g., Canteen lunch, Monthly allowance"
+                maxlength="80"
+                required
+                data-error="description-error"
+              >
+              <p id="description-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter a description (at least 2 characters).
+              </p>
+            </div>
+
+            <!-- Amount & Date paired cleanly with CSS Grid -->
+            <div class="field-row">
+              <div class="field-group">
+                <label for="tx-amount" class="field-label">
+                  Amount (₹) <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="tx-amount"
+                  name="amount"
+                  placeholder="0.00"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  required
+                  data-error="amount-error"
+                >
+                <p id="amount-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Enter a positive amount greater than 0.
+                </p>
+              </div>
+
+              <div class="field-group">
+                <label for="tx-date" class="field-label">
+                  Date <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="tx-date"
+                  name="date"
+                  required
+                  data-error="date-error"
+                >
+                <p id="date-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please pick a valid date.
+                </p>
+              </div>
+            </div>
+
+            <!-- Category Select Dropdown -->
+            <div class="field-group">
+              <label for="tx-category" class="field-label">
+                Category <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="tx-category"
+                name="category"
+                required
+                data-error="category-error"
+              >
+                <option value="">Select a category</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Books & Study">Books &amp; Study</option>
+                <option value="Bills">Bills</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Allowance">Allowance</option>
+              </select>
+              <p id="category-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please choose a category.
+              </p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Transaction
+            </button>
+          </form>
+        </section>
+
+        <!-- Secondary insight panel inside <aside>: top spending categories -->
+        <section class="panel" aria-labelledby="breakdown-heading">
+          <h2 id="breakdown-heading" class="section-title">Expense Breakdown</h2>
+          <p class="panel-subtitle">Share of spending by category.</p>
+          <ul id="category-breakdown" class="breakdown-list">
+            <!-- Populated dynamically via script.js -->
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Semantic <section>: Transaction History, Search, Filter & Reset -->
+      <section id="transactions" class="panel history-panel" aria-labelledby="history-heading">
+        <div class="history-header">
+          <div>
+            <h2 id="history-heading" class="section-title">Transaction History</h2>
+            <p id="history-count" class="panel-subtitle">Showing 0 transactions</p>
+          </div>
+          <!-- Declaratively opens the native confirmation modal dialog -->
+          <button type="button" id="reset-btn" class="btn btn-danger-outline" command="show-modal" commandfor="reset-dialog">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+            Reset All Data
+          </button>
+        </div>
+
+        <!-- Filter & live search controls using Flexbox -->
+        <div class="filter-toolbar" role="search" aria-label="Filter transactions">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="search-input" class="visually-hidden">Search transactions by description</label>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search by description..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="filter-select-wrap">
+            <label for="category-filter" class="visually-hidden">Filter by category</label>
+            <select id="category-filter">
+              <option value="All">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Books & Study">Books &amp; Study</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Allowance">Allowance</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick type filter pills -->
+        <div class="type-filter-row" role="group" aria-label="Filter by transaction type">
+          <button type="button" class="filter-pill is-active" data-type-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-type-filter="income" aria-pressed="false">Income</button>
+          <button type="button" class="filter-pill" data-type-filter="expense" aria-pressed="false">Expense</button>
+        </div>
+
+        <!-- Keyboard-scrollable responsive table container with CSS container queries -->
+        <div tabindex="0" role="region" aria-labelledby="history-heading" class="table-wrapper">
+          <table class="tx-table">
+            <caption class="visually-hidden">Recorded income and expense transactions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="col-amount">Amount</th>
+                <th scope="col" class="col-action">Action</th>
+              </tr>
+            </thead>
+            <tbody id="transaction-list">
+              <!-- Rows rendered dynamically by script.js using safe DOM APIs -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty state shown when no entries exist or filters match nothing -->
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </span>
+          <h3 id="empty-state-title">No transactions yet</h3>
+          <p id="empty-state-copy">Add your first income or expense using the form to start tracking your budget.</p>
+          <button type="button" id="clear-filters-btn" class="btn btn-secondary" hidden>Clear Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Semantic <footer>: project attribution and local privacy note -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>FinTrack Lite</strong> — Web Essentials Micro-Project</p>
+      <p>Pure HTML5, CSS3 &amp; Vanilla JS &bull; All data stays private in your browser's <code>localStorage</code>.</p>
+    </div>
+  </footer>
+
+  <!-- Native <dialog> modal for confirming destructive "Reset All Data" action -->
+  <dialog id="reset-dialog" class="confirm-dialog" aria-labelledby="reset-dialog-title" closedby="any">
+    <h1 id="reset-dialog-title" class="dialog-title">Reset all transaction data?</h1>
+    <p class="dialog-body">
+      This will permanently remove all recorded income and expense entries stored in this browser. This action cannot be undone.
+    </p>
+    <!-- Using method="dialog" automatically closes the modal and sets dialog.returnValue to the clicked button's value -->
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Yes, Reset Everything</button>
+    </form>
+  </dialog>
+
+  <!-- Single polite live region for screen-reader announcements (errors, add/delete/reset status) -->
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Subtle visual toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1373 @@
+/* ==========================================================================
+   FinTrack Lite — Modern Responsive Stylesheet (Mobile-First)
+   Uses CSS Custom Properties, color-scheme / light-dark(), CSS Grid,
+   Flexbox, and @container queries with zero external dependencies.
+   ========================================================================== */
+
+/* 1. Root Theme Tokens & Native color-scheme Mapping
+   -------------------------------------------------------------------------- */
+:root {
+  /* Raw light & dark color palettes (paired for high WCAG contrast) */
+  --bg-page-light: #f4f7fa;
+  --bg-page-dark: #0b1120;
+
+  --bg-surface-light: #ffffff;
+  --bg-surface-dark: #131c31;
+
+  --bg-subtle-light: #eef2f6;
+  --bg-subtle-dark: #1b2742;
+
+  --bg-hover-light: #e7eef5;
+  --bg-hover-dark: #233252;
+
+  --text-primary-light: #0f172a;
+  --text-primary-dark: #f1f5f9;
+
+  --text-muted-light: #475569;
+  --text-muted-dark: #94a3b8;
+
+  --border-subtle-light: #dbe3ed;
+  --border-subtle-dark: #24324d;
+
+  /* Form controls maintain >= 3:1 non-text contrast against surface backgrounds */
+  --border-control-light: #7c8ca1;
+  --border-control-dark: #64748b;
+
+  /* Brand Accent (Emerald-Teal) */
+  --accent-light: #0f766e;
+  --accent-dark: #2dd4bf;
+  --accent-hover-light: #115e59;
+  --accent-hover-dark: #5eead4;
+  --accent-contrast-light: #ffffff;
+  --accent-contrast-dark: #042f2e;
+  --accent-soft-light: #e6f4f1;
+  --accent-soft-dark: #102a2e;
+
+  /* Semantic Status Colors */
+  --safe-light: #15803d;
+  --safe-dark: #4ade80;
+  --safe-soft-light: #dcfce7;
+  --safe-soft-dark: #0c2b1e;
+
+  --warn-light: #b45309;
+  --warn-dark: #fbbf24;
+  --warn-soft-light: #fef3c7;
+  --warn-soft-dark: #332409;
+
+  --danger-light: #b91c1c;
+  --danger-dark: #f87171;
+  --danger-soft-light: #fee2e2;
+  --danger-soft-dark: #331316;
+
+  /* Default semantic tokens (fallback for browsers without light-dark()) */
+  --bg-page: var(--bg-page-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-subtle: var(--bg-subtle-light);
+  --bg-hover: var(--bg-hover-light);
+  --text-primary: var(--text-primary-light);
+  --text-muted: var(--text-muted-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-control: var(--border-control-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-contrast: var(--accent-contrast-light);
+  --accent-soft: var(--accent-soft-light);
+  --safe: var(--safe-light);
+  --safe-soft: var(--safe-soft-light);
+  --warn: var(--warn-light);
+  --warn-soft: var(--warn-soft-light);
+  --danger: var(--danger-light);
+  --danger-soft: var(--danger-soft-light);
+
+  /* Spacing, radii & typography scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Base color-scheme follows OS preference; overridden when <meta> changes */
+  color-scheme: light dark;
+}
+
+/* Fallback variable switching for browsers without light-dark() */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: var(--bg-page-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-subtle: var(--bg-subtle-dark);
+    --bg-hover: var(--bg-hover-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-muted: var(--text-muted-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-control: var(--border-control-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-contrast: var(--accent-contrast-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --safe: var(--safe-dark);
+    --safe-soft: var(--safe-soft-dark);
+    --warn: var(--warn-dark);
+    --warn-soft: var(--warn-soft-dark);
+    --danger: var(--danger-dark);
+    --danger-soft: var(--danger-soft-dark);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Reflect explicit <meta name="color-scheme"> override into CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --bg-page: var(--bg-page-dark);
+  --bg-surface: var(--bg-surface-dark);
+  --bg-subtle: var(--bg-subtle-dark);
+  --bg-hover: var(--bg-hover-dark);
+  --text-primary: var(--text-primary-dark);
+  --text-muted: var(--text-muted-dark);
+  --border-subtle: var(--border-subtle-dark);
+  --border-control: var(--border-control-dark);
+  --accent: var(--accent-dark);
+  --accent-hover: var(--accent-hover-dark);
+  --accent-contrast: var(--accent-contrast-dark);
+  --accent-soft: var(--accent-soft-dark);
+  --safe: var(--safe-dark);
+  --safe-soft: var(--safe-soft-dark);
+  --warn: var(--warn-dark);
+  --warn-soft: var(--warn-soft-dark);
+  --danger: var(--danger-dark);
+  --danger-soft: var(--danger-soft-dark);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --bg-page: var(--bg-page-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-subtle: var(--bg-subtle-light);
+  --bg-hover: var(--bg-hover-light);
+  --text-primary: var(--text-primary-light);
+  --text-muted: var(--text-muted-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-control: var(--border-control-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-contrast: var(--accent-contrast-light);
+  --accent-soft: var(--accent-soft-light);
+  --safe: var(--safe-light);
+  --safe-soft: var(--safe-soft-light);
+  --warn: var(--warn-light);
+  --warn-soft: var(--warn-soft-light);
+  --danger: var(--danger-light);
+  --danger-soft: var(--danger-soft-light);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+}
+
+/* Modern light-dark() automatically tracks the element's computed color-scheme */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-page: light-dark(var(--bg-page-light), var(--bg-page-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
+    --bg-hover: light-dark(var(--bg-hover-light), var(--bg-hover-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-control: light-dark(var(--border-control-light), var(--border-control-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+    --accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --safe: light-dark(var(--safe-light), var(--safe-dark));
+    --safe-soft: light-dark(var(--safe-soft-light), var(--safe-soft-dark));
+    --warn: light-dark(var(--warn-light), var(--warn-dark));
+    --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+    accent-color: var(--accent);
+    scrollbar-color: light-dark(#94a3b8, #475569) light-dark(#eef2f6, #0f172a);
+  }
+}
+
+/* Toggle button icon branching driven purely by color-scheme (works even without JS) */
+.theme-option-light { display: none; }
+.theme-option-dark { display: inline-flex; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light {
+  display: inline-flex;
+}
+
+/* 2. Reset & Base Typography
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  min-block-size: 100dvb;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--bg-subtle);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+}
+
+/* Tabular numerals keep currency columns and counters perfectly aligned */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible visually-hidden utility (keeps text readable by screen readers) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: -4rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  inline-size: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+/* 3. Header & Navigation (Flexbox)
+   -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background-color: var(--bg-surface);
+  border-block-end: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 0.75rem 1.25rem;
+  padding-block: 0.85rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  order: 3;
+  inline-size: 100%;
+  border-block-start: 1px solid var(--border-subtle);
+  padding-block-start: 0.6rem;
+}
+
+.main-nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.main-nav a:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.month-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.icon-btn:hover {
+  background: var(--bg-subtle);
+}
+
+/* 4. Page Main & Intro
+   -------------------------------------------------------------------------- */
+.page-main {
+  flex: 1 0 auto;
+  padding-block: 1.5rem 2.5rem;
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.page-intro {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.page-intro h1 {
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.intro-copy {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* 5. Dashboard Summary Grid & Budget Progress Bar
+   -------------------------------------------------------------------------- */
+.dashboard-section {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Mobile-first: 1 column; adapts to 3 equal columns on tablet/desktop */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.summary-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.45rem;
+  border-block-start: 3px solid transparent;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.card-income { border-block-start-color: var(--safe); }
+.card-expense { border-block-start-color: var(--warn); }
+.card-balance { border-block-start-color: var(--accent); }
+
+/* Negative balance state turns the Remaining Balance card clearly red */
+.card-balance.is-negative {
+  border-block-start-color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.icon-income { background: var(--safe-soft); color: var(--safe); }
+.icon-expense { background: var(--warn-soft); color: var(--warn); }
+.icon-balance { background: var(--accent-soft); color: var(--accent); }
+.card-balance.is-negative .icon-balance { background: var(--bg-surface); color: var(--danger); }
+
+.card-amount {
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.card-income .card-amount { color: var(--safe); }
+.card-balance.is-negative .card-amount { color: var(--danger); }
+
+.card-meta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.card-balance.is-negative .card-meta {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Shared Panel Surface */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-head {
+  display: grid;
+  gap: 0.2rem;
+  margin-block-end: 1rem;
+}
+
+.section-title {
+  font-size: 1.075rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panel-subtitle,
+.form-note {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}
+
+/* Budget Progress Bar */
+.progress-panel {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.progress-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.progress-percent {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill.status-safe { background: var(--safe-soft); color: var(--safe); }
+.status-pill.status-warn { background: var(--warn-soft); color: var(--warn); }
+.status-pill.status-danger { background: var(--danger-soft); color: var(--danger); }
+
+.progress-track {
+  inline-size: 100%;
+  block-size: 0.9rem;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  overflow: clip;
+}
+
+.progress-fill {
+  block-size: 100%;
+  inline-size: 0%;
+  border-radius: inherit;
+  transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.progress-fill.status-safe { background-color: var(--safe); }
+.progress-fill.status-warn { background-color: var(--warn); }
+.progress-fill.status-danger { background-color: var(--danger); }
+
+.progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.progress-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+}
+.dot-safe { background: var(--safe); }
+.dot-warn { background: var(--warn); }
+.dot-danger { background: var(--danger); }
+
+/* 6. Main Two-Column Workspace Grid (Sidebar + History)
+   -------------------------------------------------------------------------- */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sidebar-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* 7. Add Transaction Form & Accessible Validation (:user-invalid)
+   -------------------------------------------------------------------------- */
+.tx-form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.field-group {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.95rem;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.required-mark {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.type-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.type-fieldset legend {
+  padding: 0;
+  margin-block-end: 0.4rem;
+}
+
+/* Segmented radio buttons keeping native <input type="radio"> semantics */
+.segmented-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.segment-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.segment-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.segment-option input:focus-visible + .segment-label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.segment-option input:checked + .segment-expense {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.segment-option input:checked + .segment-income {
+  background: var(--safe-soft);
+  border-color: var(--safe);
+  color: var(--safe);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="search"],
+select {
+  inline-size: 100%;
+  min-block-size: 2.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Error feedback shown ONLY after user interaction or submit attempt */
+.error-msg {
+  display: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.error-msg [role="img"] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+:is(input:user-invalid, select:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+  background-color: var(--danger-soft);
+}
+
+:is(input:user-invalid, select:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: flex;
+}
+
+:is(input:required:user-valid, select:required:user-valid) {
+  border-color: var(--safe);
+}
+
+/* 8. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-full {
+  inline-size: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-subtle);
+  border-color: var(--border-control);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger-outline:hover {
+  background: var(--danger-soft);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  filter: brightness(0.92);
+}
+
+.btn-delete {
+  min-block-size: 2rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-delete:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+/* 9. Expense Breakdown List (Sidebar Insight)
+   -------------------------------------------------------------------------- */
+.breakdown-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.9rem;
+}
+
+.breakdown-item {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.breakdown-name {
+  font-weight: 600;
+}
+
+.breakdown-value {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.breakdown-track {
+  block-size: 0.45rem;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  overflow: clip;
+}
+
+.breakdown-fill {
+  block-size: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: inline-size 260ms ease;
+}
+
+.breakdown-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* 10. Transaction History, Filter Bar & Responsive Table
+   -------------------------------------------------------------------------- */
+.history-panel {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.search-field {
+  position: relative;
+  flex: 1 1 220px;
+  min-inline-size: 0;
+}
+
+.search-icon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-field input {
+  padding-inline-start: 2.35rem;
+}
+
+.filter-select-wrap {
+  flex: 0 1 200px;
+  min-inline-size: 160px;
+}
+
+.type-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-pill {
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.filter-pill:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.filter-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Container-query driven responsive table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  container-type: inline-size;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.tx-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.tx-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+}
+
+.tx-table th,
+.tx-table td {
+  padding: 0.8rem 0.9rem;
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.tx-table thead th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tx-table tbody th {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tx-table tbody tr:last-child th,
+.tx-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.tx-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.col-amount {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.col-action {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.tx-amount {
+  font-weight: 700;
+}
+.tx-amount.is-income { color: var(--safe); }
+.tx-amount.is-expense { color: var(--danger); }
+
+.tx-date {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Stacked card layout when table container is narrow (< 600px) */
+@container (width < 600px) {
+  .table-wrapper {
+    border: 0;
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .tx-table,
+  .tx-table thead,
+  .tx-table tbody,
+  .tx-table tr,
+  .tx-table th,
+  .tx-table td {
+    display: block;
+  }
+
+  .tx-table thead {
+    display: none;
+  }
+
+  .tx-table tbody tr {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin-block-end: 0.75rem;
+    overflow: clip;
+  }
+
+  .tx-table tbody th {
+    background: var(--bg-subtle);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.7rem 0.9rem;
+  }
+
+  .tx-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 0.9rem;
+    border-block-end: 1px solid var(--border-subtle);
+    text-align: end;
+  }
+
+  .tx-table td:last-child {
+    border-block-end: 0;
+  }
+
+  .tx-table td:nth-child(2)::before {
+    content: "Category";
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .tx-table td:nth-child(3)::before {
+    content: "Date";
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .tx-table td:nth-child(4)::before {
+    content: "Amount";
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .tx-table td:nth-child(5)::before {
+    content: "Action";
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}
+
+/* Empty State */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2.25rem 1.25rem;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.empty-state h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.empty-state p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  max-inline-size: 38ch;
+}
+
+/* 11. Native Modal Confirmation Dialog
+   -------------------------------------------------------------------------- */
+.confirm-dialog {
+  inline-size: min(100% - 2rem, 420px);
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+
+/* Scope display rules to [open] so the closed dialog stays hidden */
+.confirm-dialog[open] {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dialog-body {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-block-start: 0.4rem;
+}
+
+/* 12. Toast Notification
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  max-inline-size: calc(100% - 2rem);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+/* 13. Footer
+   -------------------------------------------------------------------------- */
+.site-footer {
+  border-block-start: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding-block: 1.15rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}
+
+/* 14. Responsive Breakpoints (Mobile-First)
+   -------------------------------------------------------------------------- */
+@media (min-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 640px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 780px) {
+  .main-nav {
+    order: 0;
+    inline-size: auto;
+    border-block-start: 0;
+    padding-block-start: 0;
+    margin-inline-start: 1rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .workspace-grid {
+    grid-template-columns: minmax(320px, 370px) minmax(0, 1fr);
+  }
+
+  .sidebar-stack {
+    position: sticky;
+    inset-block-start: 5.2rem;
+  }
+}
+
+/* 15. Reduced Motion & Forced Colors Support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .progress-track,
+  .summary-card,
+  .panel {
+    border: 1px solid CanvasText;
+  }
+  .progress-fill {
+    background: Highlight;
+  }
+}
